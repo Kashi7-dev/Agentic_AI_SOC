@@ -1,0 +1,22 @@
+#!/bin/bash
+# /usr/local/bin/soc-action  <lệnh> <tham số>
+set -u
+a=${1:-}; x=${2:-}
+ip() { [[ $x =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || exit 2; }
+usr() { [[ $x =~ ^[a-z_][a-z0-9_.-]{0,31}$ && $x != root && $x != socagent ]] || exit 2; }
+chain() { iptables -N $1 2>/dev/null; iptables -C $2 -j $1 2>/dev/null || iptables -I $2 1 -j $1; }
+add() { iptables -C "$@" 2>/dev/null || iptables -A "$@"; }
+case $a in
+ block) ip; chain SOC_IN INPUT; chain SOC_OUT OUTPUT; add SOC_IN -s $x -j DROP && add SOC_OUT -d $x -j DROP;;
+ unblock) ip; iptables -D SOC_IN -s $x -j DROP; iptables -D SOC_OUT -d $x -j DROP;;
+ check-block) ip; iptables -C SOC_IN -s $x -j DROP;;
+ lock) usr; usermod -L -e 1 $x && { pkill -KILL -u $x; true; };;
+ unlock) usr; usermod -U -e '' $x;;
+ check-lock) usr; [[ $(passwd -S $x | cut -d' ' -f2) == L ]];;
+ isolate) ip; chain ISO_IN INPUT; chain ISO_OUT OUTPUT
+   add ISO_IN -i lo -j ACCEPT; add ISO_IN -s $x -j ACCEPT; add ISO_IN -j DROP
+   add ISO_OUT -o lo -j ACCEPT; add ISO_OUT -d $x -j ACCEPT; add ISO_OUT -j DROP;;
+ unisolate) iptables -F ISO_IN; iptables -F ISO_OUT;;
+ check-isolate) iptables -C ISO_OUT -j DROP;;
+ *) exit 2;;
+esac
