@@ -1,0 +1,4 @@
+ssh/
+.env
+*.db
+__pycache__/

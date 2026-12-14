@@ -20,3 +20,6 @@ Snapshot máy ảo trước khi thử.
 
 ## Điểm tin cậy (ngưỡng > 0.85)
 brute force 0.40; đăng nhập được 0.65; lateral +0.25; đọc file nhạy cảm +0.10; gửi dữ liệu +0.25; LLM ±0.04
+
+## Dashboard
+http://localhost:8501

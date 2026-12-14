@@ -1,6 +1,6 @@
 services:
   api:
-    build: .
+    build: ./backend
     ports: ["8000:8000"]
     environment:
       API_KEY: ${API_KEY:-change-me}
@@ -10,6 +10,13 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
       DB: /data/soc.db
     volumes: ["data:/data", "./ssh:/root/.ssh"]
+  ui:
+    build: ./frontend
+    ports: ["8501:8501"]
+    environment:
+      API_URL: http://api:8000
+      API_KEY: ${API_KEY:-change-me}
+    depends_on: [api]
   ollama:
     image: ollama/ollama
     volumes: ["ollama:/root/.ollama"]
