@@ -9,6 +9,8 @@ services:
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
       DB: /data/soc.db
+      BLOCK_TTL: ${BLOCK_TTL:-3600}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-300}
     volumes: ["data:/data", "./ssh:/root/.ssh"]
   ui:
     build: ./frontend
